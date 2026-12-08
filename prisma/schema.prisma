@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model BankAccount {
+  id             String        @id @default(cuid())
+  plaidAccountId String?       @unique
+  name           String
+  institution    String
+  type           String
+  balance        Float         @default(0)
+  accessToken    String?
+  cursor         String?
+  transactions   Transaction[]
+  createdAt      DateTime      @default(now())
+}
+
+model Transaction {
+  id         String      @id @default(cuid())
+  externalId String?     @unique
+  accountId  String
+  account    BankAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  date       DateTime
+  merchant   String
+  amount     Float
+  category   String      @default("Uncategorized")
+  createdAt  DateTime    @default(now())
+}
+
+model Budget {
+  id           String @id @default(cuid())
+  category     String @unique
+  monthlyLimit Float
+}
